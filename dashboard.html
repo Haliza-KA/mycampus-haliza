@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 transition-colors duration-200">
+<head>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f58220">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Mobile App - My Smart Campus Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: 'var(--color-brand-500, #f58220)', 
+                            600: 'var(--color-brand-600, #ea580c)',
+                            900: '#7c2d12',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 6s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .page { display: none; }
+        .page.active { display: flex; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="h-full font-sans antialiased text-slate-800 dark:text-slate-200 flex justify-center items-center bg-slate-100 dark:bg-slate-950 transition-colors duration-200">
+    
+    <main class="w-full h-full md:max-w-md md:h-[85vh] md:rounded-3xl md:shadow-2xl md:border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 overflow-hidden relative flex flex-col transition-all duration-300">  
+        
+        <div id="app-fab" class="absolute bottom-20 right-6 z-40 transition-all duration-300 scale-0 opacity-0">
+            <button onclick="router.navigate('tugas')" class="w-12 h-12 bg-slate-900 dark:bg-brand-500 text-white rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all">
+                <i data-lucide="swords" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <section id="dashboard-page" class="w-full h-full flex flex-col pb-20 overflow-hidden relative">
+            <header class="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-5 py-4 flex items-center justify-between sticky top-0 z-10 transition-colors">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <img src="img/KTM.jpeg" alt="Avatar" class="w-9 h-9 rounded-full object-cover ring-2 ring-brand-100 dark:ring-slate-800">
+                        <span class="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium">Portal Mahasiswa</p>
+                        <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">Siti Nurhaliza</h4>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="theme-toggle-btn" onclick="uiEngine.toggleDarkMode()" class="p-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl transition-all">
+                        <i data-lucide="moon" class="w-5 h-5"></i>
+                    </button>
+                    <div id="mini-weather-widget" class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <span class="animate-pulse w-2 h-2 rounded-full bg-slate-300"></span> Loading...
+                    </div>
+                </div>
+            </header>
+
+            <div id="app-content" class="flex-1 overflow-y-auto p-5 space-y-6 no-scrollbar">
+                </div>
+
+            <nav class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 px-4 py-2.5 flex items-center justify-between z-20 absolute bottom-0 inset-x-0 transition-colors">
+                <button onclick="router.navigate('dashboard')" data-nav="dashboard" class="flex flex-col items-center gap-1 flex-1 py-1 transition-all">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Dashboard</span>
+                </button>
+                
+                <button onclick="router.navigate('jadwal')" data-nav="jadwal" class="flex flex-col items-center gap-1 flex-1 py-1 transition-all">
+                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Jadwal</span>
+                </button>
+                
+                <button onclick="router.navigate('tugas')" data-nav="tugas" class="flex flex-col items-center gap-1 flex-1 py-1 transition-all">
+                    <i data-lucide="swords" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Misi</span>
+                </button>
+                
+                <button onclick="router.navigate('notifikasi')" data-nav="notifikasi" class="flex flex-col items-center gap-1 flex-1 py-1 transition-all relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Notifikasi</span>
+                </button>
+                
+                <button onclick="router.navigate('profil')" data-nav="profil" class="flex flex-col items-center gap-1 flex-1 py-1 transition-all">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium">Profil</span>
+                </button>
+            </nav>
+        </section>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+
+    <script>
+        // =========================================================================
+        // DATA MK
+        // =========================================================================
+        const scheduleDataset = [
+            { id: 1, day: "Senin", dayIndex: 1, time: "08:00 - 10:30", course: "Sistem Informasi Akuntansi", room: "Ruang A208", sks: 3, code: "KA-401" },
+            { id: 2, day: "Senin", dayIndex: 1, time: "11:00 - 12:40", course: "Akuntansi Keuangan Menengah", room: "Ruang A206", sks: 2, code: "KA-402" },
+            { id: 3, day: "Selasa", dayIndex: 2, time: "08:00 - 10:30", course: "Pemrograman Web Mobile", room: "Lab Komputer 2", sks: 3, code: "KA-405" },
+            { id: 4, day: "Selasa", dayIndex: 2, time: "13:00 - 15:30", course: "Etika Profesi & Hukum Bisnis", room: "Ruang B102", sks: 3, code: "KA-406" },
+            { id: 5, day: "Rabu", dayIndex: 3, time: "08:00 - 10:30", course: "Praktikum Aplikasi Akuntansi (MYOB)", room: "Lab Komputer 3", sks: 3, code: "KA-408" },
+            { id: 6, day: "Kamis", dayIndex: 4, time: "08:00 - 10:30", course: "Desain & Analisis Database Keuangan", room: "Lab Komputer 2", sks: 3, code: "KA-410" },
+            { id: 7, day: "Kamis", dayIndex: 4, time: "13:00 - 14:40", course: "Audit Laporan Keuangan (Auditing)", room: "Lab Komputer 1", sks: 2, code: "KA-412" },
+            { id: 8, day: "Jumat", dayIndex: 5, time: "08:00 - 10:30", course: "Manajemen Keuangan", room: "Ruang A204", sks: 3, code: "KA-415" },
+            { id: 9, day: "Jumat", dayIndex: 5, time: "13:30 - 15:10", course: "Bahasa Inggris Bisnis", room: "Ruang A201", sks: 2, code: "KA-416" }
+        ];
+
+        const staticPagesData = {
+            notifikasi: `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Notifikasi Terbaru</h2>
+                        <button class="text-xs text-brand-500 font-medium">Tandai Dibaca</button>
+                    </div>
+                    <div class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+                        <div class="p-4 flex gap-3 hover:bg-slate-50/50 dark:hover:bg-slate-900/40 transition">
+                            <div class="w-2 h-2 bg-brand-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                            <div>
+                                <p class="text-sm text-slate-800 dark:text-slate-200 font-medium">Dosen merilis kuis baru untuk materi <strong>Jurnal Penyesuaian SIA</strong>.</p>
+                                <span class="text-[11px] text-slate-400 mt-1 block">15 menit yang lalu</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            profil: `
+                <div class="space-y-5 text-center py-2">
+                    <div class="relative w-24 h-24 mx-auto">
+                        <img src="img/KTM.jpeg" class="w-full h-full rounded-2xl object-cover ring-4 ring-brand-50 dark:ring-slate-800">
+                        <span class="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-990"></span>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Siti Nurhaliza</h2>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 font-medium mt-0.5">NIM. 242302004 • Komputerisasi Akuntansi</p>
+                    </div>
+
+                    <div class="bg-slate-900 text-white rounded-2xl p-4 text-left shadow-sm flex justify-between items-center transition-colors">
+                        <div>
+                            <p class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Beban Kontrak SKS</p>
+                            <h4 class="text-lg font-black text-brand-500 mt-0.5">24 SKS Terdaftar</h4>
+                        </div>
+                        <span class="text-[10px] font-bold bg-white/10 px-2 py-1 rounded-lg border border-white/10">Semester 4</span>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800/60 rounded-2xl p-4 text-left shadow-sm space-y-3 transition-colors">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> IPK Progress Chart
+                            </h3>
+                            <span class="text-[10px] font-bold text-slate-700 dark:text-slate-300">IPK Kumulatif: <span class="text-brand-500 font-mono font-bold">3.85</span></span>
+                        </div>
+                        <div class="w-full h-40 pt-1">
+                            <canvas id="ipkChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800/60 rounded-2xl p-4 text-left shadow-sm space-y-3 transition-colors">
+                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                            <i data-lucide="palette" class="w-3.5 h-3.5"></i> App Theme Customization
+                        </h3>
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-3 rounded-xl">
+                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Pilihan Warna Aksen</span>
+                            <div class="flex items-center gap-3">
+                                <button onclick="uiEngine.changeAccentColor('orange')" data-theme-selector="orange" class="w-6 h-6 bg-[#f58220] rounded-full transition-all duration-200 focus:outline-none"></button>    
+                                <button onclick="uiEngine.changeAccentColor('blue')" data-theme-selector="blue" class="w-6 h-6 bg-[#2563eb] rounded-full transition-all duration-200 focus:outline-none"></button>
+                                <button onclick="uiEngine.changeAccentColor('emerald')" data-theme-selector="emerald" class="w-6 h-6 bg-[#059669] rounded-full transition-all duration-200 focus:outline-none"></button>
+                                <button onclick="uiEngine.changeAccentColor('pink')" data-theme-selector="pink" class="w-6 h-6 bg-[#ec4899] rounded-full transition-all duration-200 focus:outline-none"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800/60 rounded-2xl p-4 text-left shadow-sm space-y-3 transition-colors">
+                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-brand-500 flex items-center gap-1">
+                            <i data-lucide="user" class="w-3.5 h-3.5"></i> Developer Connect
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="https://cv-haliza.vercel.app/" target="_blank" class="flex items-center justify-center gap-1.5 py-2 bg-slate-50 dark:bg-slate-900 hover:bg-brand-50 dark:hover:bg-orange-950/20 border border-slate-100 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all">
+                                <i data-lucide="file-user" class="w-3.5 h-3.5 text-slate-400"></i> CV Online
+                            </a>
+                            <a href="https://github.com/Haliza-KA" target="_blank" class="flex items-center justify-center gap-1.5 py-2 bg-slate-50 dark:bg-slate-900 hover:bg-brand-50 dark:hover:bg-orange-950/20 border border-slate-100 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all">
+                                <i data-lucide="github" class="w-3.5 h-3.5 text-slate-400"></i> GitHub Profile
+                            </a>
+                        </div>
+                    </div>
+
+                    <button onclick="window.location.href='index.html'" class="w-full py-3 bg-rose-50 dark:bg-rose-950/10 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-xl hover:bg-rose-100/50 transition">
+                        Keluar Akun
+                    </button>
+                </div>
+            `
+        };
+
+        const scheduleEngine = {
+            getCurrentDayIndex: function() { const d = new Date().getDay(); return d === 0 ? 7 : d; },
+            generateCardHTML: function(item, isToday = false) {
+                const borderStyle = isToday ? 'border-l-brand-500 bg-orange-50/40 dark:bg-orange-950/10' : 'border-l-slate-800 dark:border-l-slate-400 bg-white dark:bg-slate-950';
+                const dayBadge = !isToday ? `<span class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded">${item.day}</span>` : '';
+                return `
+                    <div class="p-4 rounded-xl border border-slate-100 dark:border-slate-800/60 border-l-4 ${borderStyle} shadow-sm flex items-start justify-between transition-colors">
+                        <div class="space-y-2 flex-1">
+                            <div class="flex items-center gap-2">
+                                ${dayBadge}
+                                <span class="text-[11px] font-semibold text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ${item.time}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200 leading-tight">${item.course}</h4>
+                            <p class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-slate-400"></i> ${item.room} • ${item.sks} SKS</p>
+                        </div>
+                        <span class="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 px-1.5 py-0.5 rounded">${item.code}</span>
+                    </div>
+                `;
+            },
+            renderDashboardHighlight: function() {
+                const todayIndex = this.getCurrentDayIndex();
+                const todayClasses = scheduleDataset.filter(c => c.dayIndex === todayIndex);
+                let html = `<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">Jadwal Kuliah Hari Ini</h3>`;
+                if (todayClasses.length === 0) {
+                    html += `<div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100/70 dark:border-emerald-900/30 p-4 rounded-xl text-center"><h4 class="text-xs font-bold text-emerald-800 dark:text-emerald-400">Tidak Ada Perkuliahan Hari Ini</h4></div>`;
+                } else {
+                    todayClasses.forEach(item => html += this.generateCardHTML(item, true));
+                }
+                return html;
+            }
+        };
+
+        // =========================================================================
+        // ENGINE ADVANCED LMS (SYNCHRONIZED WITH 24 SKS COURSES & CLICKABLE FORM)
+        // =========================================================================
+        const missionEngine = {
+            initMissions: function() {
+                const existing = localStorage.getItem('academic_missions_v4');
+                if (!existing) {
+                    const lecturerMissions = [
+                        { id: 101, title: "Praktikum Neraca Saldo PT Sukses Mandiri", subject: "Sistem Informasi Akuntansi", deadline: "Besok, 23:59", status: "unsubmitted", proof: "", score: null, quizDone: false, desc: "Buatlah entri laporan neraca saldo awal untuk PT Sukses Mandiri menggunakan akun yang terstruktur sesuai dengan fungsi laporan keuangan sistemik." },
+                        { id: 102, title: "Perancangan Query Relasional Tabel Kas Laporan", subject: "Desain & Analisis Database Keuangan", deadline: "3 Hari lagi", status: "pending", proof: "https://github.com/Haliza-KA/db-finance-mu", score: null, quizDone: false, desc: "Rancang skema non-clustered index dan susun Stored Procedure SQL Server teroptimasi guna memilah record transaksi kas besar di atas 100.000 baris data." },
+                        { id: 103, title: "Audit Jurnal Rekonsiliasi Kas Bank Koran", subject: "Audit Laporan Keuangan (Auditing)", deadline: "Selesai", status: "verified", proof: "https://drive.google.com/file/d/siti-acc", score: 88, quizDone: true, desc: "Lakukan pengujian substantif (substantive testing) pada saldo akhir rekening koran kas bank dan laporkan analisis kesesuaian neraca saldo di Accurate V5." }
+                    ];
+                    localStorage.setItem('academic_missions_v4', JSON.stringify(lecturerMissions));
+                }
+            },
+
+            getMissions: function() {
+                this.initMissions();
+                return JSON.parse(localStorage.getItem('academic_missions_v4')) || [];
+            },
+
+            saveMissions: function(data) {
+                localStorage.setItem('academic_missions_v4', JSON.stringify(data));
+            },
+
+            calculateProgress: function() {
+                const list = this.getMissions();
+                const completed = list.filter(m => m.status === 'verified').length;
+                return list.length === 0 ? 0 : Math.round((completed / list.length) * 100);
+            },
+
+            viewTaskDetails: function(id) {
+                const list = this.getMissions();
+                const task = list.find(m => m.id === id);
+                if (!task) return;
+
+                let statusHTML = '';
+                let formContentHTML = '';
+
+                if (task.status === 'unsubmitted') {
+                    statusHTML = `<span class="px-2.5 py-1 bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400 font-bold rounded-lg text-[11px]">Belum Dikirim</span>`;
+                    formContentHTML = `
+                        <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
+                            <h5 class="text-[11px] font-bold uppercase tracking-wider text-brand-500 flex items-center gap-1">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i> Form Pengumpulan Tugas
+                            </h5>
+                            <form id="lms-submit-form" onsubmit="event.preventDefault(); missionEngine.submitProof(${task.id});" class="space-y-2.5">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">URL Lampiran Berkas (Google Drive / GitHub)</label>
+                                    <div class="relative">
+                                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                                            <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                                        </span>
+                                        <input id="form-proof-url" type="url" required placeholder="https://drive.google.com/..." class="w-full pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs focus:outline-none focus:border-brand-500 dark:text-white transition-all">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Catatan Tambahan untuk Dosen</label>
+                                    <textarea id="form-proof-note" placeholder="Tulis pesan konfirmasi pengerjaan tugas di sini..." rows="2" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs focus:outline-none focus:border-brand-500 dark:text-white transition-all resize-none"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-slate-900 dark:bg-brand-500 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1 shadow-sm transition-all">
+                                    <i data-lucide="check" class="w-4 h-4"></i> Submit ke Portal Dosen
+                                </button>
+                            </form>
+                        </div>
+                    `;
+                } else if (task.status === 'pending') {
+                    statusHTML = `<span class="px-2.5 py-1 bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-400 font-bold rounded-lg text-[11px]">Menunggu Verifikasi</span>`;
+                    formContentHTML = `
+                        <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-2">
+                            <h5 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Arsip Lampiran Berkas Tugas:</h5>
+                            <div class='text-xs font-medium text-slate-600 dark:text-slate-300 break-all bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-100 dark:border-slate-800/60 space-y-1.5'>
+                                <p class="truncate"><i data-lucide='link' class='w-3.5 h-3.5 inline mr-1 text-slate-400'></i> <a href='${task.proof}' target='_blank' class='text-brand-500 underline truncate'>${task.proof}</a></p>
+                                ${task.note ? `<p class="text-[11px] text-slate-400 italic pt-1 border-t border-slate-100 dark:border-slate-800/50">" ${task.note} "</p>` : ''}
+                            </div>
+                        </div>
+                    `;
+                } else if (task.status === 'verified') {
+                    statusHTML = `<span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400 font-bold rounded-lg text-[11px]">Terverifikasi & Dinilai</span>`;
+                    formContentHTML = `
+                        <div class="border-t border-slate-100 dark:border-slate-800 pt-4 w-full">
+                            <div class="bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40 p-3 rounded-xl flex justify-between items-center w-full">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-semibold uppercase">Nilai Lembar Tugas</p>
+                                    <h4 class="text-xl font-black text-emerald-600 dark:text-emerald-400">${task.score} / 100</h4>
+                                </div>
+                                ${!task.quizDone ? `<button onclick="Swal.close(); setTimeout(() => missionEngine.launchQuiz(${task.id}), 200)" class="py-2 px-3 bg-brand-500 text-white font-bold text-[11px] rounded-lg shadow flex items-center gap-1"><i data-lucide='sparkles' class='w-3.5 h-3.5 animate-pulse'></i> Mulai Kuis Bonus</button>` : `<span class="text-[11px] text-slate-400 italic font-medium">Kuis Selesai</span>`}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                Swal.fire({
+                    title: task.title,
+                    html: `
+                        <div class="text-left space-y-4 p-1 text-xs">
+                            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+                                <div>
+                                    <p class="text-slate-400 font-medium">Mata Kuliah</p>
+                                    <p class="font-bold text-slate-800 dark:text-slate-200 text-sm">${task.subject}</p>
+                                </div>
+                                ${statusHTML}
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Instruksi Akademik:</p>
+                                <p class="text-slate-600 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800/40">${task.desc}</p>
+                            </div>
+                            <p class="text-slate-400 font-medium"><i data-lucide="calendar" class="w-3.5 h-3.5 inline mr-1"></i> Batas Pengumpulan: <span class="text-rose-500 font-bold">${task.deadline}</span></p>
+                            ${formContentHTML}
+                        </div>
+                    `,
+                    showConfirmButton: false,
+                    showCloseButton: true,
+                    didOpen: () => { lucide.createIcons(); }
+                });
+            },
+
+            submitProof: function(id) {
+                const proofUrl = document.getElementById('form-proof-url').value;
+                const proofNote = document.getElementById('form-proof-note').value;
+                if (!proofUrl) return;
+
+                const list = this.getMissions();
+                const task = list.find(m => m.id === id);
+                if (task) {
+                    task.status = 'pending';
+                    task.proof = proofUrl;
+                    task.note = proofNote;
+                    this.saveMissions(list);
+                    
+                    Swal.close();
+                    if (typeof uiEngine !== 'undefined') uiEngine.showToast('Berkas tugas terunggah ke sistem.', 'success');
+                    router.refresh();
+
+                    // Simulasi Otomatisasi Penilaian Dosen (4 Detik)
+                    setTimeout(() => {
+                        const latestList = this.getMissions();
+                        const currentTask = latestList.find(m => m.id === id);
+                        if (currentTask && currentTask.status === 'pending') {
+                            currentTask.status = 'verified';
+                            currentTask.score = Math.floor(Math.random() * (94 - 84 + 1)) + 84;
+                            this.saveMissions(latestList);
+                            if (typeof uiEngine !== 'undefined') uiEngine.showToast('Dosen selesai mengoreksi tugas & nilai dirilis!', 'success');
+                            router.refresh();
+                        }
+                    }, 4000);
+                }
+            },
+
+            launchQuiz: function(id) {
+                const list = this.getMissions();
+                const task = list.find(m => m.id === id);
+                if (!task) return;
+
+                let question = "Manakah akun di bawah ini yang membutuhkan jurnal penyesuaian di akhir periode operasional keuangan?";
+                let options = { a: "Beban Perlengkapan & Beban Dibayar di Muka", b: "Modal Pemilik Saham Utama", c: "Kas Kecil (Petty Cash)" };
+                let correctAnswer = "a";
+
+                if (task.subject.includes("Database")) {
+                    question = "Untuk mengamankan integritas data tabel laporan kas agar bebas dari input duplikat, constraint apa yang wajib dipasang?";
+                    options = { a: "FOREIGN KEY", b: "PRIMARY KEY / UNIQUE", c: "CHECK DEFAULT" };
+                    correctAnswer = "b";
+                }
+
+                Swal.fire({
+                    title: 'Portal Ujian Online',
+                    html: `
+                        <div class="text-left space-y-4 p-1 text-xs">
+                            <div class="bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-400 p-2.5 rounded-xl border border-amber-100 font-medium flex items-center gap-1.5">
+                                <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+                                <span>Kuis ini hanya berlaku 1x pengerjaan untuk klaim nilai bonus +5 Poin.</span>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Soal Bonus Quiz — ${task.subject}</p>
+                                <p class="font-bold text-slate-800 dark:text-slate-200 text-sm">${question}</p>
+                            </div>
+                            <div class="space-y-2 pt-1">
+                                <label class="flex items-start gap-2.5 p-3 border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-xl cursor-pointer transition-all"><input type="radio" name="portal-ans" value="a" class="mt-0.5"> <span class="text-slate-700 dark:text-slate-300"><strong>A.</strong> ${options.a}</span></label>
+                                <label class="flex items-start gap-2.5 p-3 border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-xl cursor-pointer transition-all"><input type="radio" name="portal-ans" value="b" class="mt-0.5"> <span class="text-slate-700 dark:text-slate-300"><strong>B.</strong> ${options.b}</span></label>
+                                <label class="flex items-start gap-2.5 p-3 border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-xl cursor-pointer transition-all"><input type="radio" name="portal-ans" value="c" class="mt-0.5"> <span class="text-slate-700 dark:text-slate-300"><strong>C.</strong> ${options.c}</span></label>
+                            </div>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Kunci & Kirim',
+                    confirmButtonColor: 'var(--color-brand-500, #f58220)',
+                    cancelButtonText: 'Batal',
+                    didOpen: () => { lucide.createIcons(); },
+                    preConfirm: () => {
+                        const selected = document.querySelector('input[name="portal-ans"]:checked');
+                        if (!selected) { Swal.showValidationMessage('Anda wajib memilih salah satu opsi jawaban sebelum mengirim!'); }
+                        return selected ? selected.value : null;
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        task.quizDone = true;
+                        if (result.value === correctAnswer) {
+                            if (task.score !== null) task.score = Math.min(100, task.score + 5);
+                            this.saveMissions(list);
+                            Swal.fire({ title: 'Jawaban Benar!', text: 'Skor terekam! Nilai tugas utama Anda berhasil mendapatkan bonus +5 Poin.', icon: 'success', confirmButtonColor: 'var(--color-brand-500, #f58220)' });
+                        } else {
+                            this.saveMissions(list);
+                            Swal.fire({ title: 'Jawaban Kurang Tepat', text: 'Jawaban Anda salah. Poin kuis bonus hangus.', icon: 'error', confirmButtonColor: '#64748b' });
+                        }
+                        router.refresh();
+                    }
+                });
+            },
+
+            renderDashboardCard: function() {
+                const p = this.calculateProgress();
+                return `
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-950 dark:to-slate-900 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden border dark:border-slate-800">
+                        <span class="px-2.5 py-1 bg-white/10 backdrop-blur-md rounded-full text-[10px] uppercase font-bold tracking-wider text-brand-100 border border-white/10">Verification Progress</span>
+                        <div class="flex items-baseline gap-2 mt-4"><h3 class="text-4xl font-black tracking-tight">${p}%</h3><p class="text-xs text-slate-400">Tugas Terverifikasi Dosen</p></div>
+                        <div class="w-full bg-white/10 h-2 rounded-full mt-4 overflow-hidden"><div class="bg-brand-500 h-full rounded-full transition-all duration-500" style="width: ${p}%"></div></div>
+                    </div>
+                `;
+            },
+
+            renderFullPage: function() {
+                let listHTML = '';
+                this.getMissions().forEach(m => {
+                    let borderClass = 'border-l-slate-300 dark:border-l-slate-700 bg-white dark:bg-slate-950';
+                    let statusBadge = '';
+
+                    if (m.status === 'unsubmitted') {
+                        borderClass = 'border-l-amber-500 hover:border-brand-500';
+                        statusBadge = `<span class="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 text-[10px] font-bold rounded">Belum Kirim</span>`;
+                    } else if (m.status === 'pending') {
+                        borderClass = 'border-l-blue-500 bg-blue-50/5 dark:bg-blue-950/5';
+                        statusBadge = `<span class="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-400 text-[10px] font-bold rounded animate-pulse">Checking...</span>`;
+                    } else if (m.status === 'verified') {
+                        borderClass = 'border-l-emerald-500 bg-emerald-50/5 dark:bg-emerald-950/5';
+                        statusBadge = `<span class="px-2 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 text-[9px] font-bold rounded-full uppercase">Nilai: ${m.score}</span>`;
+                    }
+
+                    listHTML += `
+                        <div onclick="missionEngine.viewTaskDetails(${m.id})" class="p-4 rounded-xl border border-slate-100 dark:border-slate-800/70 border-l-4 ${borderClass} shadow-sm flex items-center justify-between gap-3 cursor-pointer hover:shadow-md hover:scale-[1.01] active:scale-95 transition-all duration-200">
+                            <div class="flex items-start gap-2.5 truncate flex-1">
+                                <div class="mt-0.5 text-slate-400"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+                                <div class="truncate">
+                                    <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200 leading-tight truncate">${m.title}</h4>
+                                    <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">${m.subject}</p>
+                                    <p class="text-[10px] text-slate-400 mt-1 font-medium"><i data-lucide="calendar" class="w-3 h-3 inline mr-0.5"></i> Batas: ${m.deadline}</p>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0 flex items-center gap-1.5">
+                                ${statusBadge}
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                return `
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Academic Quests</h2>
+                            <span class="text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-600 dark:text-slate-400">LMS Portal</span>
+                        </div>
+                        <div class="space-y-2.5">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Klik Tugas Untuk Melihat Detail</h3>
+                            <div class="space-y-2.5">
+                                ${listHTML}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        // =========================================================================
+        // CORE SPA ROUTER SYSTEM (WITH DYNAMIC CHART INJECTION)
+        // =========================================================================
+        const router = {
+            contentArea: null,
+            currentKey: 'dashboard',
+            
+            init: function() {
+                this.contentArea = document.getElementById('app-content');
+                uiEngine.initDarkMode(); 
+                uiEngine.initAccentColor();
+                apiEngine.fetchWeather();
+                this.navigate('dashboard');
+            },
+            navigate: function(pageKey) {
+                if (!this.contentArea) return;
+                this.currentKey = pageKey;
+
+                this.contentArea.classList.remove('fade-in');
+                void this.contentArea.offsetWidth; 
+
+                const fab = document.getElementById('app-fab');
+                if (fab) {
+                    if (pageKey === 'dashboard' || pageKey === 'jadwal') {
+                        fab.classList.remove('scale-0', 'opacity-0');
+                        fab.classList.add('scale-100', 'opacity-100');
+                    } else {
+                        fab.classList.remove('scale-100', 'opacity-100');
+                        fab.classList.add('scale-0', 'opacity-0');
+                    }
+                }
+
+                if (pageKey === 'dashboard') {
+                    this.contentArea.innerHTML = `
+                        <div class="space-y-6">
+                            <div id="api-quote-container">${uiEngine.getSkeletonHTML(1)}</div>
+                            
+                            <div id="presence-widget-card" class="bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800/60 rounded-2xl p-4 shadow-sm space-y-3 transition-colors">
+                                <div class="flex justify-between items-center">
+                                    <div class="space-y-0.5">
+                                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Location Sync
+                                        </h3>
+                                        <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200">Smart Attendance</h4>
+                                    </div>
+                                    <div id="presence-status-container">
+                                        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-50 dark:bg-slate-900 text-slate-400">
+                                            <span class="h-2 w-2 rounded-full bg-slate-300 animate-pulse"></span> Tracking...
+                                        </div>
+                                    </div>
+                                </div>
+                                <button id="do-presence-btn" onclick="uiEngine.triggerManualPresence()" disabled class="w-full py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600 font-bold text-xs rounded-xl cursor-not-allowed transition-all">
+                                    <i data-lucide="lock" class="w-4 h-4 inline mr-1"></i> Memeriksa Lokasi...
+                                </button>
+                            </div>
+
+                            ${missionEngine.renderDashboardCard()}
+                            <div class="space-y-3">${scheduleEngine.renderDashboardHighlight()}</div>
+                        </div>
+                    `;
+                    apiEngine.fetchQuote();
+                    setTimeout(() => uiEngine.initGeolocation(), 50);
+                } else if (pageKey === 'jadwal') {
+                    let fullScheduleHtml = `
+                        <div class="space-y-5">
+                            <div class="flex justify-between items-center">
+                                <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">KRS Kuliah Semester Ini</h2>
+                                <span class="text-xs font-mono font-bold bg-slate-900 text-brand-500 px-2 py-0.5 rounded">24 SKS</span>
+                            </div>
+                            <div class="space-y-3">
+                    `;
+                    [...scheduleDataset].sort((a,b) => a.dayIndex - b.dayIndex).forEach(item => {
+                        fullScheduleHtml += scheduleEngine.generateCardHTML(item, item.dayIndex === scheduleEngine.getCurrentDayIndex());
+                    });
+                    fullScheduleHtml += `</div></div>`;
+                    this.contentArea.innerHTML = fullScheduleHtml;
+                } else if (pageKey === 'tugas') {
+                    this.contentArea.innerHTML = missionEngine.renderFullPage();
+                } else {
+                    this.contentArea.innerHTML = staticPagesData[pageKey] || '';
+                    
+                    // PENANGANAN TRIGGER HALAMAN PROFIL (INJEKSI GRAFIK CHART.JS)
+                    if (pageKey === 'profil') {
+                        const activeTheme = localStorage.getItem('theme_accent') || 'orange';
+                        setTimeout(() => uiEngine.applyAccentColor(activeTheme, false), 10);
+                        
+                        setTimeout(() => {
+                            const ctx = document.getElementById('ipkChart');
+                            if (!ctx) return;
+
+                            const rootStyle = getComputedStyle(document.documentElement);
+                            const brandColor = rootStyle.getPropertyValue('--color-brand-500').trim() || '#f58220';
+                            
+                            const isDark = document.documentElement.classList.contains('dark');
+                            const textColor = isDark ? '#94a3b8' : '#64748b';
+                            const gridColor = isDark ? 'rgba(51, 65, 85, 0.2)' : 'rgba(226, 232, 240, 0.6)';
+
+                            new Chart(ctx, {
+                                type: 'line',
+                                data: {
+                                    labels: ['Smstr 1', 'Smstr 2', 'Smstr 3', 'Smstr 4 (Kini)'],
+                                    datasets: [{
+                                        label: 'IPS',
+                                        data: [3.65, 3.78, 3.82, 3.85],
+                                        borderColor: brandColor,
+                                        backgroundColor: brandColor + '15',
+                                        borderWidth: 3,
+                                        tension: 0.35,
+                                        fill: true,
+                                        pointBackgroundColor: brandColor,
+                                        pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+                                        pointBorderWidth: 2,
+                                        pointRadius: 4,
+                                        pointHoverRadius: 6
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: { legend: { display: false } },
+                                    scales: {
+                                        x: {
+                                            grid: { display: false },
+                                            ticks: { color: textColor, font: { size: 10, family: 'Plus Jakarta Sans' } }
+                                        },
+                                        y: {
+                                            min: 3.0,
+                                            max: 4.0,
+                                            grid: { color: gridColor },
+                                            ticks: { color: textColor, stepSize: 0.2, font: { size: 10, family: 'Plus Jakarta Sans' } }
+                                        }
+                                    }
+                                }
+                            });
+                        }, 50);
+                    }
+                }
+
+                lucide.createIcons();
+                this.updateActiveNav(pageKey);
+                this.contentArea.classList.add('fade-in');
+            },
+            refresh: function() { this.navigate(this.currentKey); },
+            updateActiveNav: function(activePageKey) {
+                document.querySelectorAll('nav button').forEach(button => {
+                    const key = button.getAttribute('data-nav');
+                    if (key === activePageKey) {
+                        button.className = "flex flex-col items-center gap-1 flex-1 py-1 text-brand-500 font-semibold scale-105 transition-all";
+                    } else {
+                        button.className = "flex flex-col items-center gap-1 flex-1 py-1 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 transition-all";
+                    }
+                });
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => router.init());
+    </script>
+</body>
+</html>
